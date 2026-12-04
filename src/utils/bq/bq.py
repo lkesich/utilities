@@ -21,7 +21,7 @@ def _check_distinct_key(
 ):
     query = client.query(
         f"""
-        SELECT(SELECT COUNT DISTINCT(*) FROM `{target_table}`) - 
+        SELECT(SELECT COUNT (*) FROM `{target_table}`) - 
         (SELECT COUNT (*) FROM (
             SELECT DISTINCT {' ,'.join(primary_keys)} FROM `{target_table}`
         )) as difference
@@ -46,6 +46,8 @@ def _upsert(
 
         if check_distinct:
             _check_distinct_key(client, target_table, primary_keys)
+            
+        load_fn(staging_table)
 
         non_key_cols = [col for col in columns if col not in primary_keys]
         merge_condition = '\n\tAND '.join([f't.{col} = s.{col}' for col in primary_keys])
